@@ -1,4 +1,4 @@
 abstract final class AppConfig {
   static const name = 'Smart Queue System';
-  static const healthCentre = 'UMPSA PKU Pekan';
+  static const healthCentre = 'University Health Centre';
 }

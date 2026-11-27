@@ -193,43 +193,98 @@ class _ChatCompanionState extends State<ChatCompanion> {
                                     ],
                                   ),
                                 ),
-                                PopupMenuButton<String>(
-                                  tooltip: 'Chat options',
-                                  onSelected: (value) {
-                                    if (value == 'clear') {
-                                      c.clear();
-                                    } else {
-                                      c.setLanguage(value);
-                                    }
-                                  },
-                                  itemBuilder: (_) => [
-                                    CheckedPopupMenuItem(
-                                      value: 'en',
-                                      checked: c.language == 'en',
-                                      child: const Text('English'),
-                                    ),
-                                    CheckedPopupMenuItem(
-                                      value: 'ms',
-                                      checked: c.language == 'ms',
-                                      child: const Text('Bahasa Melayu'),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'clear',
-                                      enabled: !c.busy,
-                                      child: const Text('Clear conversation'),
-                                    ),
-                                  ],
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8),
-                                    child: Text(
-                                      c.language == 'en' ? 'EN' : 'BM',
-                                    ),
+                                IconButton(
+                                  tooltip: c.language == 'en'
+                                      ? 'Clear conversation'
+                                      : 'Kosongkan perbualan',
+                                  onPressed: c.busy ? null : c.clear,
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
                                   ),
+                                  color: const Color(0xFF748780),
                                 ),
                                 IconButton(
                                   tooltip: 'Minimize chat',
                                   onPressed: c.minimize,
                                   icon: const Icon(Icons.remove),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                            child: Row(
+                              children: [
+                                Tooltip(
+                                  message: c.language == 'en'
+                                      ? 'Reply language'
+                                      : 'Bahasa balasan',
+                                  child: const Icon(
+                                    Icons.translate_rounded,
+                                    size: 20,
+                                    color: Color(0xFF007E69),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: SegmentedButton<String>(
+                                    segments: const [
+                                      ButtonSegment(
+                                        value: 'en',
+                                        label: Text('English'),
+                                      ),
+                                      ButtonSegment(
+                                        value: 'ms',
+                                        label: Text('Bahasa Melayu'),
+                                      ),
+                                    ],
+                                    selected: {c.language},
+                                    onSelectionChanged: (selection) =>
+                                        c.setLanguage(selection.first),
+                                    showSelectedIcon: false,
+                                    style: ButtonStyle(
+                                      minimumSize: const WidgetStatePropertyAll(
+                                        Size(0, 44),
+                                      ),
+                                      visualDensity: VisualDensity.standard,
+                                      textStyle: WidgetStatePropertyAll(
+                                        Theme.of(
+                                          context,
+                                        ).textTheme.labelLarge!.copyWith(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      side: const WidgetStatePropertyAll(
+                                        BorderSide(color: Color(0xFFD6E8DF)),
+                                      ),
+                                      backgroundColor:
+                                          WidgetStateProperty.resolveWith(
+                                            (states) =>
+                                                states.contains(
+                                                  WidgetState.selected,
+                                                )
+                                                ? const Color(0xFF007E69)
+                                                : Colors.white,
+                                          ),
+                                      foregroundColor:
+                                          WidgetStateProperty.resolveWith(
+                                            (states) =>
+                                                states.contains(
+                                                  WidgetState.selected,
+                                                )
+                                                ? Colors.white
+                                                : const Color(0xFF50675F),
+                                          ),
+                                      shape: WidgetStatePropertyAll(
+                                        RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
