@@ -12,6 +12,17 @@ import 'package:smart_queue_system/services/auth_service.dart';
 
 const render = bool.fromEnvironment('RENDER_SQS');
 void main() {
+  setUp(() {
+    TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+  });
+  tearDown(() {
+    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
+        .clearAccessibilityFeaturesTestValue();
+  });
   setUpAll(() async {
     if (render) {
       final icons = FontLoader('MaterialIcons')
