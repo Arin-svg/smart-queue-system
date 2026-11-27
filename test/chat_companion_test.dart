@@ -51,6 +51,21 @@ void main() {
       }
     }
   });
+  testWidgets('Companion animates and respects reduced motion', (tester) async {
+    Widget avatar(bool reduceMotion) => MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduceMotion),
+        child: const Center(child: CompanionAvatar(size: 84)),
+      ),
+    );
+    await tester.pumpWidget(avatar(false));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpWidget(avatar(true));
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(tester.takeException(), isNull);
+  });
   test(
     'Failed requests can retry without duplicated messages or forged context',
     () async {
@@ -85,6 +100,10 @@ void main() {
         String? page;
         await tester.pumpWidget(
           MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
             theme: ThemeData(
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
             ),

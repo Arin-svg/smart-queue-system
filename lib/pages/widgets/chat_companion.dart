@@ -90,8 +90,8 @@ class _ChatCompanionState extends State<ChatCompanion> {
     builder: (context, _) => LayoutBuilder(
       builder: (context, bounds) {
         final c = widget.controller;
-        final maxX = math.max(0.0, bounds.maxWidth - 80);
-        final maxY = math.max(0.0, bounds.maxHeight - 80);
+        final maxX = math.max(0.0, bounds.maxWidth - 104);
+        final maxY = math.max(0.0, bounds.maxHeight - 104);
         return PopScope(
           canPop: !c.opened,
           onPopInvokedWithResult: (didPop, result) {
@@ -118,18 +118,16 @@ class _ChatCompanionState extends State<ChatCompanion> {
                     child: Tooltip(
                       message: 'Ask SQS — tap to chat, drag to move',
                       child: Material(
-                        elevation: 6,
-                        shadowColor: Colors.teal.withValues(alpha: .25),
-                        color: const Color(0xFFD8FAEF),
+                        color: Colors.transparent,
                         shape: const CircleBorder(),
                         child: InkWell(
                           key: const Key('chat-bubble'),
                           customBorder: const CircleBorder(),
                           onTap: c.open,
                           child: const SizedBox(
-                            width: 56,
-                            height: 56,
-                            child: Center(child: CompanionAvatar(size: 42)),
+                            width: 80,
+                            height: 80,
+                            child: Center(child: CompanionAvatar(size: 80)),
                           ),
                         ),
                       ),
@@ -149,7 +147,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
                     width: math.min(bounds.maxWidth, 480),
                     height: bounds.maxHeight,
                     child: Material(
-                      color: const Color(0xFFF5F8F7),
+                      color: const Color(0xFFF3F8F5),
                       elevation: 12,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(24),
@@ -170,7 +168,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
                             padding: const EdgeInsets.fromLTRB(20, 14, 8, 16),
                             child: Row(
                               children: [
-                                const CompanionAvatar(size: 44),
+                                CompanionAvatar(size: 52, thinking: c.busy),
                                 const SizedBox(width: 12),
                                 const Expanded(
                                   child: Column(
@@ -186,10 +184,10 @@ class _ChatCompanionState extends State<ChatCompanion> {
                                       ),
                                       SizedBox(height: 3),
                                       Text(
-                                        'Your little companion',
+                                        'Your patient companion',
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: Color(0xFF628078),
+                                          color: Color(0xFF748780),
                                         ),
                                       ),
                                     ],
@@ -245,7 +243,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
                                 if (c.messages.isEmpty) ...[
                                   const SizedBox(height: 16),
                                   const Center(
-                                    child: CompanionAvatar(size: 84),
+                                    child: CompanionAvatar(size: 132),
                                   ),
                                   const SizedBox(height: 18),
                                   Text(
@@ -256,7 +254,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
                                     style: const TextStyle(
                                       fontSize: 23,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF183C37),
+                                      color: Color(0xFF163E35),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -267,7 +265,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       fontSize: 13,
-                                      color: Color(0xFF628078),
+                                      color: Color(0xFF748780),
                                       height: 1.5,
                                     ),
                                   ),
@@ -368,7 +366,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
                                       focusedBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(24),
                                         borderSide: const BorderSide(
-                                          color: Color(0xFF00A88D),
+                                          color: Color(0xFF00A88B),
                                         ),
                                       ),
                                     ),
@@ -377,7 +375,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
                                 const SizedBox(width: 8),
                                 IconButton.filled(
                                   style: IconButton.styleFrom(
-                                    backgroundColor: const Color(0xFF008B73),
+                                    backgroundColor: const Color(0xFF007E69),
                                     foregroundColor: Colors.white,
                                     minimumSize: const Size(48, 48),
                                   ),
@@ -430,8 +428,8 @@ class _ChatCompanionState extends State<ChatCompanion> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       constraints: const BoxConstraints(maxWidth: 350),
       decoration: BoxDecoration(
-        color: user ? const Color(0xFF008B73) : Colors.white,
-        border: user ? null : Border.all(color: const Color(0xFFE2EBE7)),
+        color: user ? const Color(0xFF007E69) : Colors.white,
+        border: user ? null : Border.all(color: const Color(0xFFE5EDE9)),
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(20),
           topRight: const Radius.circular(20),
@@ -442,7 +440,7 @@ class _ChatCompanionState extends State<ChatCompanion> {
       child: Text(
         failed ? '$text\nNot answered' : text,
         style: TextStyle(
-          color: user ? Colors.white : const Color(0xFF183C37),
+          color: user ? Colors.white : const Color(0xFF163E35),
           height: 1.4,
         ),
       ),
@@ -474,15 +472,201 @@ class _ChatCompanionState extends State<ChatCompanion> {
   );
 }
 
-class CompanionAvatar extends StatelessWidget {
-  const CompanionAvatar({super.key, this.size = 40});
+class CompanionAvatar extends StatefulWidget {
+  const CompanionAvatar({super.key, this.size = 40, this.thinking = false});
   final double size;
+  final bool thinking;
+
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/images/sqs_robot.png',
-    width: size,
-    height: size,
-    semanticLabel: 'SQS robot companion',
-    fit: BoxFit.contain,
+  State<CompanionAvatar> createState() => _CompanionAvatarState();
+}
+
+class _CompanionAvatarState extends State<CompanionAvatar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController motion = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
   );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      motion.stop();
+      motion.value = 0;
+    } else if (!motion.isAnimating) {
+      motion.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: widget.thinking ? 'SQS companion is thinking' : 'SQS companion',
+    image: true,
+    child: RepaintBoundary(
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: AnimatedBuilder(
+          animation: motion,
+          builder: (context, _) => CustomPaint(
+            painter: _CompanionPainter(motion.value, widget.thinking),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _CompanionPainter extends CustomPainter {
+  const _CompanionPainter(this.phase, this.thinking);
+  final double phase;
+  final bool thinking;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Paint in a normalized space so the same character works at every size.
+    canvas.save();
+    canvas.scale(size.shortestSide);
+    final wave = math.sin(phase * math.pi * 2);
+    final bounce = thinking ? math.sin(phase * math.pi * 4) : wave;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(.5, .93),
+        width: .43 + .04 * wave,
+        height: .045,
+      ),
+      Paint()
+        ..color = const Color(0xFF164D3D).withValues(alpha: .15)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, .025),
+    );
+    canvas.translate(.5, .48 + .025 * bounce);
+    canvas.rotate(.045 * wave);
+    // The body itself breathes and squashes, independently of the float.
+    canvas.scale(1 + .035 * bounce, 1 - .035 * bounce);
+    final body = Path()
+      ..moveTo(0, -.36)
+      ..cubicTo(-.26, -.36, -.29, -.13, -.27, .05)
+      ..cubicTo(-.26, .16, -.34, .28, -.24, .33)
+      ..cubicTo(-.16, .38, -.07, .31, 0, .34)
+      ..cubicTo(.09, .38, .25, .38, .28, .27)
+      ..cubicTo(.30, .18, .25, .11, .27, -.03)
+      ..cubicTo(.30, -.23, .22, -.36, 0, -.36)
+      ..close();
+    final bodyPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-.65, -.8),
+        radius: 1.5,
+        colors: [
+          Color(0xFFE0FFF0),
+          Color(0xFF77DDB4),
+          Color(0xFF00A88B),
+          Color(0xFF007B69),
+        ],
+        stops: [0, .35, .72, 1],
+      ).createShader(const Rect.fromLTWH(-.3, -.36, .6, .74));
+    // Little flipper arms; one waves, or lifts toward the cheek while thinking.
+    for (final side in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.translate(side * .25, .065);
+      canvas.rotate(side * (thinking ? -.85 + .12 * bounce : .25 + .35 * wave));
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(side * .065, .025),
+          width: .17,
+          height: .10,
+        ),
+        Paint()..color = const Color(0xFF54CDA6),
+      );
+      canvas.restore();
+    }
+    canvas.drawPath(body, bodyPaint);
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = const Color(0xFFECFFF5).withValues(alpha: .6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .009,
+    );
+    // Soft highlight and mint cheeks give the body a rounded, jelly-like finish.
+    canvas.drawOval(
+      const Rect.fromLTWH(-.19, -.29, .13, .065),
+      Paint()
+        ..color = Colors.white.withValues(alpha: .35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, .02),
+    );
+    for (final side in [-1.0, 1.0]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(side * .155, .02),
+          width: .065,
+          height: .035,
+        ),
+        Paint()..color = const Color(0xFFE0FFF0).withValues(alpha: .55),
+      );
+    }
+    final blink = (1 - (phase - .78).abs() / .035).clamp(0.0, 1.0);
+    final gaze = thinking ? .02 * math.sin(phase * math.pi * 4) : .008 * wave;
+    for (final side in [-1.0, 1.0]) {
+      final eye = Rect.fromCenter(
+        center: Offset(side * .087 + gaze, -.055),
+        width: .052,
+        height: .09 * (1 - .88 * blink),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(eye, const Radius.circular(.03)),
+        Paint()..color = const Color(0xFF163E35),
+      );
+      if (blink < .5) {
+        canvas.drawCircle(
+          Offset(side * .087 + gaze + .008, -.075),
+          .009,
+          Paint()..color = Colors.white,
+        );
+      }
+    }
+    final mouthPaint = Paint()
+      ..color = const Color(0xFF163E35)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = .015;
+    if (thinking) {
+      canvas.drawCircle(const Offset(.015, .04), .018, mouthPaint);
+    } else {
+      canvas.drawArc(
+        const Rect.fromLTWH(-.04, .005, .08, .06),
+        0,
+        math.pi,
+        false,
+        mouthPaint,
+      );
+    }
+    // A tiny clinic cross ties the companion to SQS.
+    final badge = Paint()
+      ..color = const Color(0xFFECFFF5).withValues(alpha: .85);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-.012, .17, .024, .085),
+        const Radius.circular(.006),
+      ),
+      badge,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-.042, .20, .084, .024),
+        const Radius.circular(.006),
+      ),
+      badge,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CompanionPainter oldDelegate) =>
+      phase != oldDelegate.phase || thinking != oldDelegate.thinking;
 }
